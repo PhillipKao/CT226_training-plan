@@ -1,0 +1,51 @@
+name: CI — Lint, Typecheck, Unit Tests & Production Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: test
+      PGLITE_MEMORY: '1'
+      ALLOWED_EMAIL: 'ci-demo@example.com'
+      LOCAL_AUTH_PASSWORD: 'ci-synthetic-password'
+      SESSION_SECRET: 'ci-only-synthetic-session-secret-32chars'
+      TOKEN_ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+      CRON_SECRET: 'ci-only-cron-secret'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Privacy guard — ensure no private data or secrets are committed
+        run: |
+          if git ls-files | grep -E '^(private/|\.env(\..+)?$|data/|.*\.pgdata|.*\.export\.json|plan\.json$|context\.md$|reference\.html$)' | grep -v '^\.env\.example$'; then
+            echo "ERROR: Private files or secrets detected in tracked git files!"
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Unit & integration tests (synthetic data)
+        run: npm run test
+
+      - name: Production build
+        run: npm run build

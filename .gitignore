@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+build/
+
+# Environment variables (NEVER commit real secrets)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.local
+
+# Local databases, backups & personal exports (NEVER commit personal health data)
+/data/
+*.pgdata
+*.pgdata/
+*.sqlite
+*.sqlite3
+*.db
+*.sql.bak
+*.dump
+/exports/
+*.export.json
+*.backup.json
+*.tsbuildinfo
+
+# Private training plans and personal files (MUST remain outside repo)
+private/
+plan.json
+context.md
+reference.html
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+.vitest/
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.vercel
